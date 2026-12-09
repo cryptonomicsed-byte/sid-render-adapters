@@ -14,7 +14,7 @@ approves a push; no repository exists under `cryptonomicsed-byte` yet.
 
 - `sid_render_adapters.genome` — consumption contract for the canonical
   genome owned by `sid-character-engine` (versioned, renderer-independent,
-  age floor 20, SHA-256 genome hash, unknown sections pass through).
+  age floor 20, SHA-256 genome hash, validated against `schema/genome.schema.json`, unknown sections pass through).
   The genome hash is SHA-256 over **SID canonical JSON** (`sid_render_adapters.canonical`),
   the same value `sid` stores as `character.genome_hash`; shared vectors are in
   `tests/vectors/`.
@@ -58,6 +58,11 @@ python3 -m unittest discover -s tests -v
 ```
 
 Standard library only — no third-party dependencies, no network access.
+If `jsonschema` happens to be installed, one extra test also checks the real
+`schema/genome.schema.json`; without it that test is skipped.
+
+`ci/github-actions-ci.yml` is the CI workflow, **inactive**: the token that pushed it has no
+`workflow` scope. Add it as `.github/workflows/ci.yml` to turn CI on.
 
 ## Boundaries
 

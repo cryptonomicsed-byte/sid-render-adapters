@@ -9,7 +9,7 @@ GENOME = {
     "schema_version": "sid-character-genome/0.1-draft",
     "sid": "did:sid:test",
     "age": 34,
-    "manifest_hash": "m" * 64,
+    "manifest_hash": "ab" * 32,
     "face": {"eyes": {"color": "green", "spacing": "wide"}, "jaw": "square"},
     "hair": {"color": "auburn", "style": "shoulder-length"},
     "skin": {"tone": "fair"},
@@ -27,7 +27,7 @@ class GenomeContractTests(unittest.TestCase):
         g = load_genome(GENOME)
         self.assertEqual(g.schema_version, "sid-character-genome/0.1-draft")
         self.assertEqual(g.age, 34)
-        self.assertEqual(g.manifest_hash, "m" * 64)
+        self.assertEqual(g.manifest_hash, "ab" * 32)
         self.assertEqual(g.section("behavior"), {"temperament": "calm"})
         self.assertEqual(g.section("does_not_exist", "fallback"), "fallback")
 

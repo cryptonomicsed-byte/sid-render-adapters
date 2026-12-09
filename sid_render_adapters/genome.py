@@ -24,6 +24,7 @@ schema; see ``docs/genome-contract.md`` for the reconciliation notes.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -37,6 +38,11 @@ AGE_FLOOR = 20
 CONSUMED_KEYS = ("schema_version", "age", "manifest_hash")
 
 # §11 categories, accepted as passthrough sections (not interpreted here).
+# Sections the schema says must be JSON objects when present (schema/genome.schema.json).
+OBJECT_SECTIONS = ("face", "hair", "skin", "body")
+
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
 SECTIONS_11 = (
     "canonical_parameters",
     "geometry",
@@ -125,7 +131,7 @@ def load_genome(data: Mapping[str, Any]) -> CanonicalGenome:
     """
     if not isinstance(data, Mapping):
         raise GenomeError("genome document must be a JSON object")
-    if not data.get("schema_version"):
+    if not isinstance(data.get("schema_version"), str) or not data.get("schema_version"):
         raise GenomeError("genome document requires a non-empty 'schema_version'")
 
     age = data.get("age")
@@ -138,7 +144,15 @@ def load_genome(data: Mapping[str, Any]) -> CanonicalGenome:
             )
 
     manifest_hash = data.get("manifest_hash")
-    if manifest_hash is not None and not isinstance(manifest_hash, str):
-        raise GenomeError("'manifest_hash' must be a string when present")
+    if manifest_hash is not None and not (
+        isinstance(manifest_hash, str) and HEX64.match(manifest_hash)
+    ):
+        raise GenomeError(
+            "'manifest_hash' must be 64 lowercase hex characters (bare SHA-256) when present"
+        )
+
+    for name in OBJECT_SECTIONS + tuple(SECTIONS_11):
+        if name in data and not isinstance(data[name], Mapping):
+            raise GenomeError(f"'{name}' must be a JSON object when present")
 
     return CanonicalGenome(raw=dict(data))

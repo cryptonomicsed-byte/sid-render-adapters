@@ -14,7 +14,7 @@ from sid_render_adapters.adapters.flux import FLUXAdapter
 GENOME = {
     "schema_version": "sid-character-genome/0.1-draft",
     "age": 34,
-    "manifest_hash": "m" * 64,
+    "manifest_hash": "ab" * 32,
     "face": {"eyes": {"color": "green"}, "jaw": "square"},
     "hair": {"color": "auburn", "style": "shoulder-length"},
     "skin": {"tone": "fair"},
@@ -73,7 +73,7 @@ class FLUXAdapterTests(unittest.TestCase):
 
     def test_tier_a_rejects_lora(self):
         lora = LoraBinding(path="l.safetensors", version="1",
-                           manifest_hash="m" * 64)
+                           manifest_hash="ab" * 32)
         with self.assertRaises(AdapterError):
             self.build(RenderRequest(tier=Tier.A, lora=lora))
 
@@ -86,7 +86,7 @@ class FLUXAdapterTests(unittest.TestCase):
 
     def test_tier_b_valid_binding_accepted(self):
         lora = LoraBinding(path="l.safetensors", version="1",
-                           manifest_hash="m" * 64)
+                           manifest_hash="ab" * 32)
         out = self.build(RenderRequest(tier=Tier.B, lora=lora))
         self.assertEqual(out.tier, Tier.B)
         self.assertEqual(out.lora, lora)
@@ -107,7 +107,7 @@ class FLUXAdapterTests(unittest.TestCase):
         with self.assertRaises(AdapterError):
             self.build(RenderRequest(
                 tier=Tier.B,
-                lora=LoraBinding(path="", version="1", manifest_hash="m" * 64),
+                lora=LoraBinding(path="", version="1", manifest_hash="ab" * 32),
             ))
 
     def test_unknown_sections_pass_through(self):
