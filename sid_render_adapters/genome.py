@@ -13,8 +13,9 @@ Design rules:
   from sid-character-engine does not break existing adapters.
 - The age floor of 20 (handoff §11 note) is enforced here whenever an
   ``age`` field is present.
-- The genome hash is a SHA-256 over canonical JSON (sorted keys); it is
-  what adapters bind to (§13: identity does not belong to any renderer).
+- The genome hash is a SHA-256 over SID canonical JSON (see ``canonical.py``);
+  it is the same hash a ``sid/0.2`` certificate stores as ``character.genome_hash``
+  and is what adapters bind to (§13: identity does not belong to any renderer).
 
 This contract is provisional until sid-character-engine publishes its
 schema; see ``docs/genome-contract.md`` for the reconciliation notes.
@@ -23,9 +24,10 @@ schema; see ``docs/genome-contract.md`` for the reconciliation notes.
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
 from typing import Any, Mapping
+
+from .canonical import canonical_json
 
 CONTRACT_VERSION = "sid-render-adapters/genome-contract/0.1"
 AGE_FLOOR = 20
@@ -73,11 +75,12 @@ class CanonicalGenome:
 
     @property
     def genome_hash(self) -> str:
-        """SHA-256 of the canonical JSON form (key-order independent)."""
-        canonical = json.dumps(
-            self.raw, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        )
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        """SHA-256 of the genome's SID canonical JSON, bare lowercase hex.
+
+        Same value as ``character.genome_hash`` in a ``sid/0.2`` certificate
+        (see ``canonical.py`` for the rules and ``sid/spec/genome.md``).
+        """
+        return hashlib.sha256(canonical_json(self.raw).encode("utf-8")).hexdigest()
 
     def section(self, name: str, default: Any = None) -> Any:
         """Read a §11 or genome section; absent sections return ``default``."""

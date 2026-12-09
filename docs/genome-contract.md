@@ -16,9 +16,9 @@ their schema lands:
    age floor of 20 is enforced wherever it appears.
 3. Confirm the manifest hash field name (`manifest_hash`, §33) used for
    Tier B LoRA hash-binding.
-4. Confirm the genome hash definition matches theirs (here: SHA-256 over
-   canonical JSON, sorted keys) so adapters and manifest bind to the same
-   bytes.
+4. The genome hash is SHA-256 over SID canonical JSON (`canonical.py`), the
+   same rule as `character.genome_hash` in `sid` (`spec/genome.md`). Shared
+   vectors: `tests/vectors/genome-vectors.json`.
 
 ## What adapters read
 
