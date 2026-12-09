@@ -15,6 +15,9 @@ approves a push; no repository exists under `cryptonomicsed-byte` yet.
 - `sid_render_adapters.genome` — consumption contract for the canonical
   genome owned by `sid-character-engine` (versioned, renderer-independent,
   age floor 20, SHA-256 genome hash, unknown sections pass through).
+  The genome hash is SHA-256 over **SID canonical JSON** (`sid_render_adapters.canonical`),
+  the same value `sid` stores as `character.genome_hash`; shared vectors are in
+  `tests/vectors/`.
 - `sid_render_adapters.contract` — `RenderAdapter` interface,
   `RenderRequest`, `ModelInput`, `Tier`, `LoraBinding`.
 - `sid_render_adapters.adapters.flux` — FLUX adapter:
